@@ -77,6 +77,7 @@ type HistoryRecord = {
 }
 
 type ArchivedGuestSummary = {
+  guest_id?: string
   guest_name: string
   checkout_date: string
   records: HistoryRecord[]
@@ -1273,7 +1274,8 @@ export default function GuestsPage() {
                     {!isViewer && <span />}
                   </div>
                   {pagedCheckedOut.map(g => {
-                    const agRaw = archivedGuests.find(a => a.guest_name === g.name)
+                    const agRaw = archivedGuests.find(a => a.guest_id === g.id)
+                      ?? archivedGuests.find(a => !a.guest_id && a.guest_name === g.name)
                     // Only treat as "has ride records" when there are real horse names — guests with empty horse_assignments
                     // always appear in archivedGuests, so agRaw alone isn't enough to know rides exist.
                     const ag = agRaw?.records.some(r => r.horse_name && r.horse_name !== '—') ? agRaw : null
@@ -1481,6 +1483,7 @@ export default function GuestsPage() {
                                   const newA = { id: assignment?.id || '', horse_name: horseName, assignment_type: 'primary', status: 'active', incompatible: false, requested_by_guest: false, reason: '' }
                                   setSelectedHistoryGuest(prev => prev ? { ...prev, horse_assignments: [...(prev.horse_assignments || []), newA] } : prev)
                                   setGuests(prev => prev.map(g => g.id === selectedHistoryGuest.id ? { ...g, horse_assignments: [...(g.horse_assignments || []), newA] } : g))
+                                  fetchArchivedGuests()
                                   setHistoryAddHorseOpen(false)
                                   setHistoryHorseInput('')
                                 } catch (err) {

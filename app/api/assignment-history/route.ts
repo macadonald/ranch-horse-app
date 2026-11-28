@@ -77,6 +77,7 @@ export async function GET(req: NextRequest) {
         return NextResponse.json({ error: error.message }, { status: 500 })
       }
       const guests = (data || []).map((g: any) => ({
+        guest_id: g.id,
         guest_name: g.name,
         checkout_date: g.check_out_date || '',
         records: (g.horse_assignments || []).map((ha: any) => haToRecord(ha, g)),
