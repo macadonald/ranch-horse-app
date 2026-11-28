@@ -375,12 +375,12 @@ export default function GuestsPage() {
     } catch {} finally { setHistoryLoading(false) }
   }
 
-  async function fetchArchivedGuests() {
-    setArchivedLoading(true)
+  async function fetchArchivedGuests(opts?: { silent?: boolean }) {
+    if (!opts?.silent) setArchivedLoading(true)
     try {
       const res = await fetch('/api/assignment-history?archived=true').then(r => r.json())
       setArchivedGuests(res.guests || [])
-    } catch {} finally { setArchivedLoading(false) }
+    } catch {} finally { if (!opts?.silent) setArchivedLoading(false) }
   }
 
   async function fetchPastVisitRecords(name: string, currentGuestId: string) {
@@ -1483,7 +1483,7 @@ export default function GuestsPage() {
                                   const newA = { id: assignment?.id || '', horse_name: horseName, assignment_type: 'primary', status: 'active', incompatible: false, requested_by_guest: false, reason: '' }
                                   setSelectedHistoryGuest(prev => prev ? { ...prev, horse_assignments: [...(prev.horse_assignments || []), newA] } : prev)
                                   setGuests(prev => prev.map(g => g.id === selectedHistoryGuest.id ? { ...g, horse_assignments: [...(g.horse_assignments || []), newA] } : g))
-                                  fetchArchivedGuests()
+                                  fetchArchivedGuests({ silent: true })
                                   setHistoryAddHorseOpen(false)
                                   setHistoryHorseInput('')
                                 } catch (err) {
