@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { requireUser } from '@/lib/auth-server'
+import { AI_MODEL } from '@/lib/ai'
 
 const LEVEL_ORDER = ['B', 'AB', 'I', 'I/AI', 'AI', 'A']
 const LEVEL_LABELS: Record<string, string> = {
@@ -108,7 +109,7 @@ If historical average stats are available, incorporate them naturally (e.g. "Thi
         'anthropic-version': '2023-06-01',
       },
       body: JSON.stringify({
-        model: 'claude-sonnet-4-5',
+        model: AI_MODEL,
         max_tokens: 200,
         messages: [{ role: 'user', content: prompt }],
       }),

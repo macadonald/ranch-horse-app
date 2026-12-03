@@ -261,6 +261,7 @@ export default function GuestsPage() {
   const [selectedGuest, setSelectedGuest] = useState<Guest | null>(null)
   const [matches, setMatches] = useState<Match[]>([])
   const [matchLoading, setMatchLoading] = useState(false)
+  const [matchError, setMatchError] = useState<string | null>(null)
   const [matchRequestNote, setMatchRequestNote] = useState<string | null>(null)
   const [dismissedHorses, setDismissedHorses] = useState<string[]>([])
   const [assigningHorse, setAssigningHorse] = useState<string | null>(null)
@@ -504,7 +505,7 @@ export default function GuestsPage() {
   }
 
   async function openGuest(guest: Guest) {
-    setSelectedGuest(guest); setMatches([]); setDismissedHorses([]); setManualHorse(''); setManualType('primary'); setAssignmentConfirmation(null)
+    setSelectedGuest(guest); setMatches([]); setMatchError(null); setDismissedHorses([]); setManualHorse(''); setManualType('primary'); setAssignmentConfirmation(null)
     setPastVisitRecords([])
     await Promise.all([runMatch(guest, []), fetchGuestHistory(guest.id), fetchPastVisitRecords(guest.name, guest.id)])
   }
@@ -514,13 +515,14 @@ export default function GuestsPage() {
     matchAbortRef.current?.abort()
     const abort = new AbortController()
     matchAbortRef.current = abort
-    setMatchLoading(true); setMatches([]); setMatchRequestNote(null)
+    setMatchLoading(true); setMatches([]); setMatchError(null); setMatchRequestNote(null)
     // Resolve the canonical horse name for requests (case-insensitive match against active roster)
     const canonicalRequest = guest.horse_request
       ? (dbHorses.find(h => h.name.trim().toLowerCase() === guest.horse_request.trim().toLowerCase() && h.is_active && !h.is_deceased)?.name ?? guest.horse_request.trim())
       : ''
     try {
       const res = await fetch('/api/match', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ age: guest.age, weight: guest.weight, height: guest.height, level: guest.riding_level, gender: guest.gender, notes: guest.notes || '', guestId: guest.id, dismissedHorses: dismissed, horseRequest: canonicalRequest }), signal: abort.signal })
+      if (!res.ok) { setMatchError("Couldn't load suggestions — try again or check the logs."); return }
       if (!res.body) { const data = await res.json(); if (data.matches) setMatches(data.matches); return }
       const reader = res.body.getReader(); const decoder = new TextDecoder(); let buffer = ''
       while (true) {
@@ -1194,7 +1196,7 @@ export default function GuestsPage() {
                     </div>
                     {matchRequestNote && <p style={{ fontSize: 11, color: 'var(--color-text-3)', padding: '4px 0 8px', fontStyle: 'italic' }}>ℹ {matchRequestNote}</p>}
                     {matchLoading && matches.length === 0 ? <p style={{ fontSize: 13, color: 'var(--color-text-3)', padding: '12px 0' }}>Scanning the herd...</p>
-                      : matches.length === 0 ? <p style={{ fontSize: 13, color: 'var(--color-text-3)' }}>No matches found</p>
+                      : matches.length === 0 ? (matchError ? <p style={{ fontSize: 13, color: '#dc2626' }}>{matchError}</p> : <p style={{ fontSize: 13, color: 'var(--color-text-3)' }}>No matches found</p>)
                       : <>{matches.map((m, i) => {
                         const isDouble = m.availability === 'double_assigned'; const isSingle = m.availability === 'single_assigned'
                         return (

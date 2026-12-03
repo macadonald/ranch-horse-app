@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getTucsonToday } from '@/lib/timezone'
 import { requireUser } from '@/lib/auth-server'
+import { AI_MODEL } from '@/lib/ai'
 
 // Bracket-matches to find the next complete JSON object in accumulated text
 function extractNextObject(text: string, startPos: number): { obj: string; end: number } | null {
@@ -415,14 +416,14 @@ Respond ONLY with valid JSON array, no markdown:
         'anthropic-version': '2023-06-01',
       },
       body: JSON.stringify({
-        model: 'claude-sonnet-4-5',
+        model: AI_MODEL,
         max_tokens: 2000,
         stream: true,
         messages: [{ role: 'user', content: prompt }],
       }),
     })
 
-    if (!anthropicRes.ok) throw new Error(`Anthropic API error: ${anthropicRes.status}`)
+    if (!anthropicRes.ok) { const errText = await anthropicRes.text().catch(() => ''); console.error('[match] Anthropic error', anthropicRes.status, errText); throw new Error(`Anthropic API error: ${anthropicRes.status}`) }
 
     const encoder = new TextEncoder()
 

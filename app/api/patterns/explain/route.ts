@@ -4,6 +4,7 @@ export const maxDuration = 60
 import { requireUser } from '@/lib/auth-server'
 import { RANCH_CONTEXT } from '@/lib/ranchContext'
 import type { Finding } from '@/lib/patterns/types'
+import { AI_MODEL } from '@/lib/ai'
 
 type ExplainResult = {
   meaning: string[]
@@ -21,7 +22,7 @@ async function callClaude(prompt: string): Promise<string> {
       'anthropic-version': '2023-06-01',
     },
     body: JSON.stringify({
-      model: 'claude-sonnet-4-5',
+      model: AI_MODEL,
       max_tokens: 600,
       messages: [{ role: 'user', content: prompt }],
     }),

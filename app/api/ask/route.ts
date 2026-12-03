@@ -3,6 +3,7 @@ import { requireUser } from '@/lib/auth-server'
 import { getTucsonToday } from '@/lib/timezone'
 import { RANCH_CONTEXT } from '@/lib/ranchContext'
 import { runTool, TOOL_DEFS } from '@/lib/ask/tools'
+import { AI_MODEL } from '@/lib/ai'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
@@ -60,7 +61,7 @@ async function callClaude(messages: any[], today: string, signal: AbortSignal): 
       'anthropic-version': '2023-06-01',
     },
     body: JSON.stringify({
-      model: 'claude-sonnet-4-5',
+      model: AI_MODEL,
       max_tokens: 2000,
       system: SYSTEM(today),
       tools: TOOL_DEFS,

@@ -3,6 +3,7 @@ import { requireAdmin } from '@/lib/auth-server'
 import { RANCH_CONTEXT } from '@/lib/ranchContext'
 import { logActivity } from '@/lib/activity'
 import { buildRangeFacts } from '@/lib/report/facts'
+import { AI_MODEL } from '@/lib/ai'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
@@ -25,7 +26,7 @@ async function callClaude(prompt: string): Promise<string> {
       'anthropic-version': '2023-06-01',
     },
     body: JSON.stringify({
-      model: 'claude-sonnet-4-5',
+      model: AI_MODEL,
       max_tokens: 1500,
       messages: [{ role: 'user', content: prompt }],
     }),
